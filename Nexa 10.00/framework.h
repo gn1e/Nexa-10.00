@@ -86,10 +86,17 @@ ENetMode GetNetMode()
 	return ENetMode::NM_DedicatedServer;
 }
 
+void* (*DispatchRequestOG)(UObject*, __int64, __int64);
+void* DispatchRequest(UMcpProfileGroup* One, __int64 Two, __int64 Three)
+{
+	return DispatchRequestOG(One, Two, 3);
+}
+
 namespace Misc {
 	void HookAll() {
 		Hooking::Hook(ImageBase(0x3441ce0), GetNetMode, nullptr);
 		Hooking::Hook(ImageBase(0x315fc80), TickFlush, (void**)&TickFlushOG);
+		Hooking::Hook(ImageBase(0xb7e940), DispatchRequest, nullptr);
 		Hooking::ReturnTrue(ImageBase(0x18370a0));
 		Hooking::ReturnTrue(ImageBase(0x8fb530));
 		Hooking::Null(ImageBase(0x2c0cae0));
