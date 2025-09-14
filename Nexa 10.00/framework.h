@@ -56,6 +56,7 @@ static inline T* StaticLoadObject(const std::string& Name)
 	return Object;
 }
 
+#include "Game/Inventory/Inventory.h"
 #include "Game/GameMode/GameMode.h"
 #include "Game/Player/Controller.h"
 #include "Game/Abilities/Abilities.h"

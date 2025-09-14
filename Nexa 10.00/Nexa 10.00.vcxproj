@@ -147,6 +147,7 @@
     <ClInclude Include="framework.h" />
     <ClInclude Include="Game\Abilities\Abilities.h" />
     <ClInclude Include="Game\GameMode\GameMode.h" />
+    <ClInclude Include="Game\Inventory\Inventory.h" />
     <ClInclude Include="Game\Player\Controller.h" />
     <ClInclude Include="SDK\PropertyFixup.hpp" />
     <ClInclude Include="SDK\SDK.hpp" />

@@ -51,6 +51,9 @@
     <ClInclude Include="Game\Abilities\Abilities.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Inventory\Inventory.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp">

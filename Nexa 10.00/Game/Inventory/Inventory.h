@@ -18,11 +18,50 @@ namespace Inventory
         }
     }
 
-    UFortWorldItem* CreateItem(AFortPlayerController* Player, UFortItemDefinition* ItemDef, int Count = 1)
+    bool IsPrimaryQuickbar(UFortItemDefinition* Def)
     {
-        auto WorldItem = (UFortWorldItem*)ItemDef->CreateTemporaryItemInstanceBP(Count, 0);
-        WorldItem->SetOwningControllerForTemporaryItem(Player);
+        return !Def->IsA(UFortWeaponMeleeItemDefinition::StaticClass()) &&
+            !Def->IsA(UFortResourceItemDefinition::StaticClass()) &&
+            !Def->IsA(UFortAmmoItemDefinition::StaticClass()) &&
+            !Def->IsA(UFortTrapItemDefinition::StaticClass()) &&
+            !Def->IsA(UFortBuildingItemDefinition::StaticClass()) &&
+            !Def->IsA(UFortEditToolItemDefinition::StaticClass());
+    }
+
+    UFortWorldItem* GiveItem(AFortPlayerControllerAthena* PC, UFortItemDefinition* Def, int Count = 1, int LoadedAmmo = 0, int Level = 0, bool ShowPickupNoti = true)
+    {
+        if (!PC || !Def) return nullptr;
+        auto WorldItem = (UFortWorldItem*)Def->CreateTemporaryItemInstanceBP(Count, 0);
+        WorldItem->SetOwningControllerForTemporaryItem(PC);
+        WorldItem->ItemEntry.LoadedAmmo = LoadedAmmo;
+
+
+        if ((Def->IsA(UFortAmmoItemDefinition::StaticClass()) ||
+            Def->IsA(UFortResourceItemDefinition::StaticClass())) && ShowPickupNoti)
+        {
+            FFortItemEntryStateValue Value{};
+            Value.IntValue = 1;
+            Value.StateType = EFortItemEntryState::ShouldShowItemToast;
+            WorldItem->ItemEntry.StateValues.Add(Value);
+        }
+
+        if (Def->MaxStackSize < Count)
+        {
+            WorldItem->ItemEntry.Count = Def->MaxStackSize;
+            PC->ServerAttemptInventoryDrop(WorldItem->ItemEntry.ItemGuid, Count - Def->MaxStackSize);
+        }
+
+        auto IE = PC->WorldInventory->Inventory.ReplicatedEntries.Add(WorldItem->ItemEntry);
+        auto II = PC->WorldInventory->Inventory.ItemInstances.Add(WorldItem);
+
+        Update(PC, &WorldItem->ItemEntry);
         return WorldItem;
+    }
+
+    UFortWorldItem* GiveItem(AFortPlayerControllerAthena* PC, FFortItemEntry entry, int Count = -1, bool ShowPickupNoti = true)
+    {
+        if (Count == -1) Count = entry.Count;
+        return GiveItem(PC, entry.ItemDefinition, Count, entry.LoadedAmmo, entry.Level, ShowPickupNoti);
     }
 
     // todo others

@@ -16,7 +16,17 @@ void ServerReadyToStartMatch(AFortPlayerControllerAthena* PC)
 	AFortGameModeAthena* GameMode = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
 	AFortGameStateAthena* GameState = (AFortGameStateAthena*)UWorld::GetWorld()->GameState;
 
-	// add ability and inventory stuff here
+	for (int i = 0; i < GameMode->StartingItems.Num(); i++)
+	{
+		auto& Item = GameMode->StartingItems[i].Item;
+		Inventory::GiveItem(PC, Item, GameMode->StartingItems[i].Count);
+	}
+
+	auto CosmeticLoadoutPickaxe = PC->CosmeticLoadoutPC;
+	if (!CosmeticLoadoutPickaxe.Pickaxe) {
+		PC->ClientReturnToMainMenu(L"[NEXA]\nAn issue has occured, please make a ticket in the support server.");
+	}
+	Inventory::GiveItem(PC, CosmeticLoadoutPickaxe.Pickaxe->WeaponDefinition);
 
 	return ServerReadyToStartMatchOG(PC);
 }
