@@ -28,7 +28,7 @@ inline void* GetVFT(UObject* Object) {
 static void* (*StaticFindObjectOG)(UClass* Class, UObject* Package, const wchar_t* OrigInName, bool ExactClass) = decltype(StaticFindObjectOG)(ImageBase(0x2273b60));
 static void* (*StaticLoadObjectOG)(UClass* Class, UObject* InOuter, const TCHAR* Name, const TCHAR* Filename, uint32_t LoadFlags, UObject* Sandbox, bool bAllowObjectReconciliation, void*) = decltype(StaticLoadObjectOG)(ImageBase(0x2274e40));
 
-template <typename T>
+template<typename T>
 static inline T* StaticFindObject(std::wstring ObjectName)
 {
 	if constexpr (std::is_same_v<T, UObject>)
@@ -56,10 +56,10 @@ static inline T* StaticLoadObject(const std::string& Name)
 	return Object;
 }
 
+#include "Game/Abilities/Abilities.h"
 #include "Game/Inventory/Inventory.h"
 #include "Game/GameMode/GameMode.h"
 #include "Game/Player/Controller.h"
-#include "Game/Abilities/Abilities.h"
 
 static void (*ServerReplicateActors)(void*) = decltype(ServerReplicateActors)(ImageBase(0xa0dac0));
 
@@ -97,7 +97,7 @@ namespace Misc {
 	void HookAll() {
 		Hooking::Hook(ImageBase(0x3441ce0), GetNetMode, nullptr);
 		Hooking::Hook(ImageBase(0x315fc80), TickFlush, (void**)&TickFlushOG);
-		Hooking::Hook(ImageBase(0xb7e940), DispatchRequest, nullptr);
+		Hooking::Hook(ImageBase(0xb7e940), DispatchRequest, (void**)&DispatchRequestOG);
 		Hooking::ReturnTrue(ImageBase(0x18370a0));
 		Hooking::ReturnTrue(ImageBase(0x8fb530));
 		Hooking::Null(ImageBase(0x2c0cae0));

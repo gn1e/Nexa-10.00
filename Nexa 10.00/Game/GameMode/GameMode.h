@@ -90,6 +90,8 @@ APawn* SpawnDefaultPawnFor(AGameMode* GameMode, AFortPlayerController* NewPlayer
     AActor* StartSpot = GameMode->FindPlayerStart(NewPlayer, L""); 
     FTransform Transform = StartSpot->GetTransform();
 
+    Abilities::GiveFortAbilitySet(NewPlayer);
+
     return GameMode->SpawnDefaultPawnAtTransform(NewPlayer, Transform);
 }
 

@@ -40,6 +40,24 @@ namespace Abilities {
 		}
 	}
 
+	void GiveFortAbilitySet(AController* Controller)
+	{
+		// AbilitySet code
+
+		FGameplayAbilitySpecHandle* (*GiveAbility)(UAbilitySystemComponent * Component, FGameplayAbilitySpecHandle*, const FGameplayAbilitySpec&) = decltype(GiveAbility)(ImageBase(0x90ee40));
+		static UFortAbilitySet* AbilitySet = StaticFindObject<UFortAbilitySet>(L"/Game/Abilities/Player/Generic/Traits/DefaultPlayer/GAS_AthenaPlayer.GAS_AthenaPlayer");
+
+		for (auto& GA : AbilitySet->GameplayAbilities)
+		{
+			FGameplayAbilitySpec Spec{ -1,-1,-1 };
+			Spec.Ability = (UGameplayAbility*)GA.Get()->DefaultObject;
+			Spec.Level = 1;
+			Spec.InputID = -1;
+			Spec.SourceObject = nullptr;
+			Spec.Handle.Handle = rand();
+			GiveAbility(Controller->K2_GetPawn() ? ((AFortPlayerPawnAthena*)Controller->K2_GetPawn())->AbilitySystemComponent : ((AFortPlayerStateAthena*)Controller->PlayerState)->AbilitySystemComponent, &Spec.Handle, Spec);
+		}
+	}
 
 	void HookAll() {
 		Hooking::VFT((void**)GetVFT(UFortAbilitySystemComponentAthena::GetDefaultObj()), 245, InternalServerTryActivateAbility);
