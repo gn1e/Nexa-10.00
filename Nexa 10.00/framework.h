@@ -56,6 +56,17 @@ static inline T* StaticLoadObject(const std::string& Name)
 	return Object;
 }
 
+template <typename T>
+static inline T* Cast(UObject* Object)
+{
+	if (Object && Object->IsA(T::StaticClass()))
+	{
+		return (T*)Object;
+	}
+
+	return nullptr;
+}
+
 #include "Game/Abilities/Abilities.h"
 #include "Game/Inventory/Inventory.h"
 #include "Game/GameMode/GameMode.h"
