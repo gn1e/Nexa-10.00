@@ -90,9 +90,26 @@ APawn* SpawnDefaultPawnFor(AGameMode* GameMode, AFortPlayerController* NewPlayer
     AActor* StartSpot = GameMode->FindPlayerStart(NewPlayer, L""); 
     FTransform Transform = StartSpot->GetTransform();
 
+    auto NewPawn = GameMode->SpawnDefaultPawnAtTransform(NewPlayer, Transform);
+
     Abilities::GiveFortAbilitySet(NewPlayer);
 
-    return GameMode->SpawnDefaultPawnAtTransform(NewPlayer, Transform);
+    AFortGameModeAthena* BLAHAHDFJKASDHFKJDFHSj = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
+    
+    for (int i = 0; i < BLAHAHDFJKASDHFKJDFHSj->StartingItems.Num(); i++)
+    {
+        auto& Item = BLAHAHDFJKASDHFKJDFHSj->StartingItems[i].Item;
+        Inventory::GiveItem(PC, Item, BLAHAHDFJKASDHFKJDFHSj->StartingItems[i].Count);
+    }
+
+    auto CosmeticLoadoutPickaxe = PC->CosmeticLoadoutPC;
+    if (!CosmeticLoadoutPickaxe.Pickaxe) {
+        PC->ClientReturnToMainMenu(L"[NEXA]\nAn issue has occured, please make a ticket in the support server.");
+    }
+
+    Inventory::GiveItem(PC, CosmeticLoadoutPickaxe.Pickaxe->WeaponDefinition);
+
+    return NewPawn;
 }
 
 namespace GameMode
