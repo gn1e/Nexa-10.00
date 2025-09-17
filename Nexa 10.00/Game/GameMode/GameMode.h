@@ -84,30 +84,28 @@ bool ReadyToStartMatch(AFortGameModeAthena* GameMode)
 APawn* SpawnDefaultPawnFor(AGameMode* GameMode, AFortPlayerController* NewPlayer, AActor* SpawnLocation)
 {
     if (NewPlayer->Pawn)
-        return 0;
+    {
+        UE_LOG(LogGameplay, Error, "NewPlayer already has a pawn!");
+        return nullptr;
+    }
 
     AFortPlayerControllerAthena* PC = (AFortPlayerControllerAthena*)NewPlayer;
-    AActor* StartSpot = GameMode->FindPlayerStart(NewPlayer, L""); 
+
+    AActor* StartSpot = GameMode->FindPlayerStart(NewPlayer, L"");
+    if (!StartSpot)
+    {
+        UE_LOG(LogGameplay, Error, "No valid StartSpot found!");
+        return nullptr;
+    }
+
     FTransform Transform = StartSpot->GetTransform();
 
     auto NewPawn = GameMode->SpawnDefaultPawnAtTransform(NewPlayer, Transform);
-
-    Abilities::GiveFortAbilitySet(NewPlayer);
-
-    AFortGameModeAthena* BLAHAHDFJKASDHFKJDFHSj = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
-    
-    for (int i = 0; i < BLAHAHDFJKASDHFKJDFHSj->StartingItems.Num(); i++)
+    if (!NewPawn)
     {
-        auto& Item = BLAHAHDFJKASDHFKJDFHSj->StartingItems[i].Item;
-        Inventory::GiveItem(PC, Item, BLAHAHDFJKASDHFKJDFHSj->StartingItems[i].Count);
+        UE_LOG(LogGameplay, Error, "Failed to spawn pawn!");
+        return nullptr;
     }
-
-    auto CosmeticLoadoutPickaxe = PC->CosmeticLoadoutPC;
-    if (!CosmeticLoadoutPickaxe.Pickaxe) {
-        PC->ClientReturnToMainMenu(L"[NEXA]\nAn issue has occured, please make a ticket in the support server.");
-    }
-
-    Inventory::GiveItem(PC, CosmeticLoadoutPickaxe.Pickaxe->WeaponDefinition);
 
     return NewPawn;
 }
