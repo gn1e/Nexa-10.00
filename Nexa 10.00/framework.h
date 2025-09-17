@@ -67,10 +67,27 @@ static inline T* Cast(UObject* Object)
 	return nullptr;
 }
 
+template<typename T>
+T* GetDefaultObject()
+{
+	return (T*)T::StaticClass()->DefaultObject;
+}
+
+UFortKismetLibrary* GetFortKismet()
+{
+	return GetDefaultObject<UFortKismetLibrary>();
+}
+
+UKismetMathLibrary* GetMath()
+{
+	return GetDefaultObject<UKismetMathLibrary>();
+}
+
 #include "Game/Abilities/Abilities.h"
 #include "Game/Inventory/Inventory.h"
 #include "Game/GameMode/GameMode.h"
 #include "Game/Player/Controller.h"
+#include "Game/Building/Farming.h"
 
 static void (*ServerReplicateActors)(void*) = decltype(ServerReplicateActors)(ImageBase(0xa0dac0));
 

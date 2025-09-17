@@ -19,6 +19,7 @@ DWORD WINAPI MainThread(LPVOID)
 	GameMode::HookAll();
     Misc::HookAll();
 	Controller::HookAll();
+	Farming::HookAll();
     Abilities::HookAll();
 
     MH_EnableHook(MH_ALL_HOOKS);
