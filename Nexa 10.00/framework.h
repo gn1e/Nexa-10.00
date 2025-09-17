@@ -83,11 +83,32 @@ UKismetMathLibrary* GetMath()
 	return GetDefaultObject<UKismetMathLibrary>();
 }
 
+UGameplayStatics* GetStatics()
+{
+	return GetDefaultObject<UGameplayStatics>();
+}
+
+template<typename T>
+T* SpawnActor(UClass* Class = T::StaticClass(), FVector Loc = {}, FRotator Rot = {}, AActor* Owner = nullptr)
+{
+	FTransform Transform{};
+	Transform.Scale3D = FVector(1, 1, 1);
+	Transform.Translation = Loc;
+	Transform.Rotation = FRotToQuat(Rot);
+
+	return (T*)GetStatics()->FinishSpawningActor(
+		GetStatics()->BeginDeferredActorSpawnFromClass(GetWorld(), Class, Transform, ESpawnActorCollisionHandlingMethod::AlwaysSpawn, Owner),
+		Transform
+	);
+}
+
 #include "Game/Abilities/Abilities.h"
 #include "Game/Inventory/Inventory.h"
 #include "Game/GameMode/GameMode.h"
 #include "Game/Player/Controller.h"
 #include "Game/Building/Farming.h"
+#include "Game/Building/Building.h"
+#include "Game/Building/Editing.h"
 
 static void (*ServerReplicateActors)(void*) = decltype(ServerReplicateActors)(ImageBase(0xa0dac0));
 
