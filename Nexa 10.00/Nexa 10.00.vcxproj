@@ -146,6 +146,9 @@
     <ClInclude Include="Dependencies\MinHook.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Game\Abilities\Abilities.h" />
+    <ClInclude Include="Game\Building\Building.h" />
+    <ClInclude Include="Game\Building\Editing.h" />
+    <ClInclude Include="Game\Building\Farming.h" />
     <ClInclude Include="Game\GameMode\GameMode.h" />
     <ClInclude Include="Game\Inventory\Inventory.h" />
     <ClInclude Include="Game\Player\Controller.h" />
