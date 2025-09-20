@@ -8,30 +8,6 @@ void ServerAcknowledgePossesion(AFortPlayerControllerAthena* Controller, APawn* 
 	Controller->AcknowledgedPawn = Pawn;
 	Abilities::GiveFortAbilitySet(Controller);
 	ApplyCharacterCustomization(Controller->PlayerState, Pawn);
-	AFortGameModeAthena* Gamemode = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
-	if (!Gamemode)
-	{
-		UE_LOG(LogGameplay, Error, "AuthorityGameMode cast to AFortGameModeAthena failed!");
-		return;
-	}
-	
-	for (int i = 0; i < Gamemode->StartingItems.Num(); i++)
-	{
-		auto& Item = Gamemode->StartingItems[i].Item;
-		int Count = Gamemode->StartingItems[i].Count;
-
-		Inventory::GiveItem(Controller, Item, Count);
-	}
-
-	if (!Controller->CosmeticLoadoutPC.Pickaxe)
-	{
-		UE_LOG(LogGameplay, Error, "Pickaxe not found in CosmeticLoadoutPC, forcing return to main menu");
-		Controller->ClientReturnToMainMenu(L"[NEXA]\nAn issue has occured, please make a ticket in the support server.");
-	}
-	else
-	{
-		Inventory::GiveItem(Controller, Controller->CosmeticLoadoutPC.Pickaxe->WeaponDefinition);
-	}
 }
 
 void ServerExecuteInventoryItemHook(AFortPlayerControllerAthena* PC, FGuid Guid)
