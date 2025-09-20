@@ -162,6 +162,7 @@ T* SpawnActor(UClass* Class = T::StaticClass(), FVector Loc = {}, FRotator Rot =
 #include "Game/Building/Farming.h"
 #include "Game/Building/Building.h"
 #include "Game/Building/Editing.h"
+#include "Game/Vehicles/Vehicles.h"
 
 static void (*ServerReplicateActors)(void*) = decltype(ServerReplicateActors)(ImageBase(0xa0dac0));
 

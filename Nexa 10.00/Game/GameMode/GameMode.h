@@ -75,6 +75,7 @@ bool ReadyToStartMatch(AFortGameModeAthena* GameMode)
         GameMode->bWorldIsReady = true;
 
         SetConsoleTitleA("Nexa 10.00 || Listening!");
+		UE_LOG(LogGameMode, Log, "Listening on port 7777!");
         bIsListening = true;
     }
 
