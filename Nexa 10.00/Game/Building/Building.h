@@ -18,16 +18,20 @@ namespace Building {
 			{
 				NewBuilding->InitializeKismetSpawnedBuildingActor(NewBuilding, PC, true);
 				NewBuilding->bPlayerPlaced = true;
-				NewBuilding->Team = EFortTeam(((AFortPlayerStateAthena*)PC->PlayerState)->TeamIndex);
-				NewBuilding->TeamIndex = ((AFortPlayerStateAthena*)PC->PlayerState)->TeamIndex;
-				NewBuilding->OnRep_Team();
-
+				auto PlayerState = Cast<AFortPlayerStateAthena>(PC->PlayerState);
+				if (PlayerState)
+				{
+					NewBuilding->Team = EFortTeam(PlayerState->TeamIndex);
+					NewBuilding->TeamIndex = PlayerState->TeamIndex;
+					NewBuilding->OnRep_Team();
+				}
 				//if (!PC->bBuildFree) Inventory::RemoveItem(PC, GetFortKismet()->K2_GetResourceItemDefinition(NewBuilding->ResourceType), 10);
 			}
 		}
 	}
 
 	void HookAll() {
-		Hooking::Hook(ImageBase(0x1a13ba0), ServerCreateBuildingActor, (void**)&CantBuild);
+		//Hooking::Hook(ImageBase(0x10E9D530), ServerCreateBuildingActor, (void**)&CantBuild);
+		Hooking::VFT((void**)GetVFT(AFortPlayerControllerAthena::GetDefaultObj()), 544, ServerCreateBuildingActor);
 	}
 }

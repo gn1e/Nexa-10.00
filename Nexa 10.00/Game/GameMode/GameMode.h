@@ -100,6 +100,32 @@ APawn* SpawnDefaultPawnFor(AGameMode* GameMode, AFortPlayerController* NewPlayer
 
     FTransform Transform = StartSpot->GetTransform();
 
+    
+    AFortGameModeAthena* Gamemode = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
+    if (!Gamemode)
+    {
+        UE_LOG(LogGameplay, Error, "AuthorityGameMode cast to AFortGameModeAthena failed!");
+        return nullptr;
+    }
+	
+    for (int i = 0; i < Gamemode->StartingItems.Num(); i++)
+    {
+        auto& Item = Gamemode->StartingItems[i].Item;
+        int Count = Gamemode->StartingItems[i].Count;
+
+        Inventory::GiveItem(PC, Item, Count);
+    }
+
+    if (!PC->CosmeticLoadoutPC.Pickaxe)
+    {
+        UE_LOG(LogGameplay, Error, "Pickaxe not found in CosmeticLoadoutPC, forcing return to main menu");
+        NewPlayer->ClientReturnToMainMenu(L"[NEXA]\nAn issue has occured, please make a ticket in the support server.");
+    }
+    else
+    {
+        Inventory::GiveItem(PC, PC->CosmeticLoadoutPC.Pickaxe->WeaponDefinition);
+    }
+
     auto NewPawn = GameMode->SpawnDefaultPawnAtTransform(NewPlayer, Transform);
     if (!NewPawn)
     {
