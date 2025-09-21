@@ -133,4 +133,74 @@ namespace Inventory
         if (Count == -1) Count = entry.Count;
         return GiveItem(PC, entry.ItemDefinition, Count, entry.LoadedAmmo, entry.Level, ShowPickupNoti);
     }
+
+    static int GetClipSize(UFortWeaponItemDefinition* WeaponDef, UFortItemDefinition* ItemDef)
+    {
+        if (!ItemDef)
+        {
+            return 0;
+        }
+
+        if (auto RangedDef = Cast<UFortWeaponRangedItemDefinition>(ItemDef))
+        {
+            if (auto DataTable = RangedDef->WeaponStatHandle.DataTable)
+            {
+                auto& RowMap = *(UE::TMap<FName, FFortRangedWeaponStats*>*)(__int64(DataTable) + 0x30);
+                auto& Elements = RowMap.Pairs.Elements.Data;
+
+                for (int i = 0; i < Elements.Num(); ++i)
+                {
+                    auto& Element = Elements[i].ElementData.Value;
+
+                    if (!Element.Second) continue;
+
+                    if (Element.First == RangedDef->WeaponStatHandle.RowName)
+                    {
+                        return Element.Second->ClipSize;
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
+
+AFortPickupAthena* SpawnPickup(FVector Loc, UFortItemDefinition* Def, int Count, int LoadedAmmo, EFortPickupSourceTypeFlag SourceTypeFlag = EFortPickupSourceTypeFlag::Tossed, EFortPickupSpawnSource SpawnSource = EFortPickupSpawnSource::Unset, AFortPlayerPawn* Pawn = nullptr, bool Toss = true)
+{
+	auto MechWeapon = StaticLoadObject<UFortWeaponRangedItemDefinition>("/Game/Athena/Items/Weapons/Vehicles/WID_OstrichShotgunTest2.WID_OstrichShotgunTest2");
+	if (Def == MechWeapon) return nullptr;
+
+	AFortPickupAthena* NewPickup = SpawnActor<AFortPickupAthena>(AFortPickupAthena::StaticClass(), Loc);
+	NewPickup->bRandomRotation = true;
+	NewPickup->PrimaryPickupItemEntry.ItemDefinition = Def;
+	NewPickup->PrimaryPickupItemEntry.Count = Count;
+	NewPickup->PrimaryPickupItemEntry.LoadedAmmo = LoadedAmmo;
+	NewPickup->OnRep_PrimaryPickupItemEntry();
+	NewPickup->PawnWhoDroppedPickup = Pawn;
+
+	NewPickup->TossPickup(Loc, Pawn, -1, Toss, SourceTypeFlag, SpawnSource);
+	NewPickup->bTossedFromContainer = SpawnSource == EFortPickupSpawnSource::Chest || SpawnSource == EFortPickupSpawnSource::AmmoBox;
+	if (NewPickup->bTossedFromContainer) NewPickup->OnRep_TossedFromContainer();
+
+	return NewPickup;
+}
+
+AFortPickupAthena* SpawnPickup(FVector Loc, FFortItemEntry& Entry, EFortPickupSourceTypeFlag SourceTypeFlag = EFortPickupSourceTypeFlag::Tossed, EFortPickupSpawnSource SpawnSource = EFortPickupSpawnSource::Unset, AFortPlayerPawn* Pawn = nullptr, int OverrideCount = -1, bool Toss = true)
+{
+	auto MechWeapon = StaticLoadObject<UFortWeaponRangedItemDefinition>("/Game/Athena/Items/Weapons/Vehicles/WID_OstrichShotgunTest2.WID_OstrichShotgunTest2");
+	if (Entry.ItemDefinition == MechWeapon) return nullptr;
+
+	AFortPickupAthena* NewPickup = SpawnActor<AFortPickupAthena>(AFortPickupAthena::StaticClass(), Loc);
+	NewPickup->bRandomRotation = true;
+	NewPickup->PrimaryPickupItemEntry = Entry;
+	NewPickup->PrimaryPickupItemEntry.Count = OverrideCount != -1 ? OverrideCount : Entry.Count;
+	NewPickup->OnRep_PrimaryPickupItemEntry();
+	NewPickup->PawnWhoDroppedPickup = Pawn;
+
+	NewPickup->TossPickup(Loc, Pawn, -1, Toss, SourceTypeFlag, SpawnSource);
+	NewPickup->bTossedFromContainer = SpawnSource == EFortPickupSpawnSource::Chest || SpawnSource == EFortPickupSpawnSource::AmmoBox;
+	if (NewPickup->bTossedFromContainer) NewPickup->OnRep_TossedFromContainer();
+
+	return NewPickup;
+}
 }

@@ -49,6 +49,39 @@ bool ReadyToStartMatch(AFortGameModeAthena* GameMode)
 
     if (!bIsListening)
     {
+        TArray<AActor*> FloorLootActors;
+        static UClass* FloorlootClass = StaticLoadObject<UClass>("/Game/Athena/Environments/Blueprints/Tiered_Athena_FloorLoot_01.Tiered_Athena_FloorLoot_01_C");
+        UGameplayStatics::GetAllActorsOfClass(UWorld::GetWorld(), FloorlootClass, &FloorLootActors);
+
+        for (int i = 0; i < FloorLootActors.Num(); i++) {
+            auto Container = (ABuildingContainer*)FloorLootActors[i];
+            auto Entrys = Looting::GetItems(Container->SearchLootTierGroup);
+            Container->K2_GetActorLocation().Z + 50;
+
+            for (auto& item : Entrys) {
+                Inventory::SpawnPickup(Container->K2_GetActorLocation(), item.ItemDefinition, item.Count, -1);
+
+                UFortWeaponRangedItemDefinition* Item = (UFortWeaponRangedItemDefinition*)item.ItemDefinition;
+            }
+            Container->K2_DestroyActor();
+        }
+
+        TArray<AActor*> WarmupActors;
+        UClass* SpawnerClass = StaticLoadObject<UClass>("/Game/Athena/Environments/Blueprints/Tiered_Athena_FloorLoot_Warmup.Tiered_Athena_FloorLoot_Warmup_C");
+        GetStatics()->GetAllActorsOfClass(UWorld::GetWorld(), SpawnerClass, &WarmupActors);
+
+        for (size_t i = 0; i < WarmupActors.Num(); i++)
+        {
+            auto Container = (ABuildingContainer*)WarmupActors[i];
+            auto Entrys = Looting::GetItems(Container->SearchLootTierGroup);
+            Container->K2_GetActorLocation().Z + 50;
+
+            for (auto& item : Entrys) {
+                Inventory::SpawnPickup(Container->K2_GetActorLocation(), item.ItemDefinition, item.Count, -1);
+            }
+            Container->K2_DestroyActor();
+        }
+
         UNetDriver* (*CreateNetDriver)(UEngine*, UWorld*, FName) = decltype(CreateNetDriver)(ImageBase(0x33f0490));
         bool (*InitListen)(UNetDriver*, UWorld*, FURL&, bool, FString&) = decltype(InitListen)(ImageBase(0x6d9070));
         void (*SetWorld)(UNetDriver*, UWorld*) = decltype(SetWorld)(ImageBase(0x315ef10));
@@ -126,6 +159,11 @@ APawn* SpawnDefaultPawnFor(AGameMode* GameMode, AFortPlayerController* NewPlayer
     {
         Inventory::GiveItem(PC, PC->CosmeticLoadoutPC.Pickaxe->WeaponDefinition);
     }
+
+    static auto* MammothPistol = StaticLoadObject<UFortItemDefinition>("/Game/Athena/Items/Weapons/WID_Pistol_Chrono_Athena_SR.WID_Pistol_Chrono_Athena_SR");
+    auto* MammothAmmo = Cast<UFortWeaponItemDefinition>(MammothPistol)->GetAmmoWorldItemDefinition_BP();
+    Inventory::GiveItem(PC, MammothPistol, 1, 1);
+    Inventory::GiveItem(PC, MammothAmmo, 9999);
 
     auto NewPawn = GameMode->SpawnDefaultPawnAtTransform(NewPlayer, Transform);
     if (!NewPawn)

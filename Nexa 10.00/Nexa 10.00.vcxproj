@@ -151,6 +151,7 @@
     <ClInclude Include="Game\Building\Farming.h" />
     <ClInclude Include="Game\GameMode\GameMode.h" />
     <ClInclude Include="Game\Inventory\Inventory.h" />
+    <ClInclude Include="Game\Looting\Looting.h" />
     <ClInclude Include="Game\Player\Controller.h" />
     <ClInclude Include="Game\Vehicles\Vehicles.h" />
     <ClInclude Include="SDK\PropertyFixup.hpp" />
