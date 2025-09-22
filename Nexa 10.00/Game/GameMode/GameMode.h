@@ -160,11 +160,6 @@ APawn* SpawnDefaultPawnFor(AGameMode* GameMode, AFortPlayerController* NewPlayer
         Inventory::GiveItem(PC, PC->CosmeticLoadoutPC.Pickaxe->WeaponDefinition);
     }
 
-    static auto* MammothPistol = StaticLoadObject<UFortItemDefinition>("/Game/Athena/Items/Weapons/WID_Pistol_Chrono_Athena_SR.WID_Pistol_Chrono_Athena_SR");
-    auto* MammothAmmo = Cast<UFortWeaponItemDefinition>(MammothPistol)->GetAmmoWorldItemDefinition_BP();
-    Inventory::GiveItem(PC, MammothPistol, 1, 1);
-    Inventory::GiveItem(PC, MammothAmmo, 9999);
-
     auto NewPawn = GameMode->SpawnDefaultPawnAtTransform(NewPlayer, Transform);
     if (!NewPawn)
     {

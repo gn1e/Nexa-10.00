@@ -142,6 +142,82 @@ void ServerReadyToStartMatch(AFortPlayerControllerAthena* PC)
 	return ServerReadyToStartMatchOG(PC);
 }
 
+static void (*RemoveFromAlivePlayers)(void*, void*, void*, void*, void*, EDeathCause, char) = decltype(RemoveFromAlivePlayers)(ImageBase(0x11c1ba0));
+void (*ClientOnPawnDiedOG)(AFortPlayerControllerAthena* DeadPlayerController, FFortPlayerDeathReport DeathReport);
+void ClientOnPawnDied(AFortPlayerControllerAthena* DeadPlayerController, FFortPlayerDeathReport DeathReport) {
+	auto DeadPlayerState = Cast<AFortPlayerStateAthena>(DeadPlayerController->PlayerState);
+	auto KillerPawn = Cast<AFortPlayerPawnAthena>(DeathReport.KillerPawn);
+	auto DeadPawn = Cast<AFortPlayerPawnAthena>(DeadPlayerController->Pawn);
+	auto KillerPlayerState = Cast<AFortPlayerStateAthena>(DeathReport.KillerPlayerState);
+	AFortGameModeAthena* GameMode = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
+	AFortGameStateAthena* GameState = (AFortGameStateAthena*)UWorld::GetWorld()->GameState;
+
+	if (!DeadPawn) return;
+
+	if (GameState->GamePhase <= EAthenaGamePhase::Aircraft)
+		return ClientOnPawnDiedOG(DeadPlayerController, DeathReport);
+
+	if (DeadPlayerController && DeadPlayerState) {
+		std::string KillerUsername = KillerPlayerState ? KillerPlayerState->GetPlayerName().ToString() : "null";
+
+		EDeathCause DeathCause = DeadPlayerState->ToDeathCause(DeathReport.Tags, DeadPawn->bIsDBNO);
+		DeadPlayerController->bMarkedAlive = false;
+		DeadPlayerState->DeathInfo.bInitialized = true;
+		DeadPlayerState->DeathInfo.bDBNO = DeadPawn->bIsDBNO;
+		DeadPlayerState->DeathInfo.DeathCause = DeathCause;
+		DeadPlayerState->DeathInfo.FinisherOrDowner = KillerPlayerState ? KillerPlayerState : DeadPlayerState;
+		DeadPlayerState->DeathInfo.Distance = DeathCause == EDeathCause::FallDamage ? DeadPawn->LastFallDistance : DeadPawn->GetDistanceTo(KillerPawn);
+		DeadPlayerState->DeathInfo.DeathLocation = DeadPawn ? DeadPawn->K2_GetActorLocation() : FVector{};
+
+		DeadPlayerState->PawnDeathLocation = DeadPlayerState->DeathInfo.DeathLocation;
+		DeadPlayerState->OnRep_DeathInfo();
+
+		if (KillerPlayerState && KillerPlayerState != DeadPlayerState) {
+			KillerPlayerState->KillScore++;
+			KillerPlayerState->TeamKillScore++;
+
+			KillerPlayerState->ClientReportKill(DeadPlayerState);
+			KillerPlayerState->OnRep_Kills();
+			KillerPlayerState->ClientReportTeamKill(KillerPlayerState->TeamKillScore);
+		}
+		else {
+			// killed themselves from fall damage or smth
+		}
+
+		if (KillerPlayerState && KillerPlayerState->Place == 1)
+		{
+			GameState->WinningPlayerState = KillerPlayerState;
+			GameState->WinningScore = 1;
+			GameState->WinningTeam = KillerPlayerState->PlayerTeam->Index;
+			GameState->OnRep_WinningPlayerState();
+			GameState->OnRep_WinningScore();
+			GameState->OnRep_WinningTeam();
+			GameMode->EndMatch();
+		}
+		if (GameState->IsRespawningAllowed(DeadPlayerState)) {
+			if (!DeadPawn->IsDBNO()) {
+				if (DeadPlayerController->WorldInventory) {
+					for (int i = 0; i < DeadPlayerController->WorldInventory->Inventory.ItemInstances.Num(); i++) {
+						if (DeadPlayerController->WorldInventory->Inventory.ItemInstances[i]->CanBeDropped()) {
+							Inventory::SpawnPickup(DeadPawn->K2_GetActorLocation(), DeadPlayerController->WorldInventory->Inventory.ItemInstances[i]->ItemEntry, EFortPickupSourceTypeFlag::Player, EFortPickupSpawnSource::PlayerElimination);
+						}
+					}
+				}
+				UFortItemDefinition* WeaponDef = nullptr;
+				auto DamageCauser = DeathReport.DamageCauser;
+				if (DamageCauser) {
+					if (auto WEAPON = Cast<AFortWeapon>(DamageCauser)) {
+						WeaponDef = WEAPON->WeaponData;
+					}
+				}
+				RemoveFromAlivePlayers(GameMode, DeadPlayerController, KillerPlayerState == DeadPlayerState ? nullptr : KillerPlayerState, KillerPawn, WeaponDef, DeadPlayerState->DeathInfo.DeathCause, 0);
+			}
+
+		}
+	}
+	return ClientOnPawnDiedOG(DeadPlayerController, DeathReport);
+}
+
 namespace Controller
 {
 	void HookAll()
@@ -150,5 +226,6 @@ namespace Controller
 		Hooking::VFT((void**)GetVFT(AFortPlayerControllerAthena::GetDefaultObj()), 444, ServerPlayEmoteItem);
 		Hooking::VFT((void**)GetVFT(AFortPlayerControllerAthena::GetDefaultObj()), 264, ServerAcknowledgePossesion);
 		Hooking::Hook(ImageBase(0xB0E900), ResetMovingEmote, (void**)&ResetMovingEmoteOG);
+		Hooking::Hook(ImageBase(0x1eb5d10), ClientOnPawnDied, (void**)&ClientOnPawnDiedOG);
 	}
 }

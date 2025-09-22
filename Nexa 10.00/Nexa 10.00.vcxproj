@@ -154,6 +154,7 @@
     <ClInclude Include="Game\Looting\Looting.h" />
     <ClInclude Include="Game\Player\Controller.h" />
     <ClInclude Include="Game\Vehicles\Vehicles.h" />
+    <ClInclude Include="Game\ZoneWars\ZoneWars.h" />
     <ClInclude Include="SDK\PropertyFixup.hpp" />
     <ClInclude Include="SDK\SDK.hpp" />
     <ClInclude Include="SDK\UnrealContainers.hpp" />
