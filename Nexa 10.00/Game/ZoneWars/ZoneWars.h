@@ -3,6 +3,8 @@
 
 namespace ZoneWars {
 	void SkipBus(AFortPlayerControllerAthena* Controller) {
+		// SOMEONE ACTUALLY DO THIS
+		 
 		AFortGameStateAthena* GameState = (AFortGameStateAthena*)UWorld::GetWorld()->GameState;
 		AFortGameModeAthena* GameMode = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
 		auto Aircraft = GameState->GetAircraft(0);
@@ -15,9 +17,10 @@ namespace ZoneWars {
         static std::vector<FVector> Locations = {
 			{ 35000, -60121, 20525 },   // Tilted Towers
         };
+		FRotator Rotation = Controller->GetControlRotation();
 		auto Pawn = Controller->Pawn;
 
-		Pawn->K2_TeleportTo(Locations[rand() % Locations.size()], Pawn->K2_GetActorRotation());
+		Pawn->K2_TeleportTo(Locations[rand() % Locations.size()], Rotation);
 	}
 
 	void GiveLoot(AFortPlayerControllerAthena* Controller) {
