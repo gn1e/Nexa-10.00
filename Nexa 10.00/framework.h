@@ -314,9 +314,14 @@ void* DispatchRequest(UMcpProfileGroup* One, __int64 Two, __int64 Three)
 	return DispatchRequestOG(One, Two, 3);
 }
 
+float GetMaxTickRate(UEngine* Engine, float DeltaTime, bool bAllowFrameRateSmoothing) {
+	return 67.f;
+}
+
 namespace Misc {
 	void HookAll() {
 		Hooking::Hook(ImageBase(0x3441ce0), GetNetMode, nullptr);
+		Hooking::Hook(ImageBase(0x33f2e60), GetMaxTickRate, nullptr);
 		Hooking::Hook(ImageBase(0x315fc80), TickFlush, (void**)&TickFlushOG);
 		Hooking::Hook(ImageBase(0xb7e940), DispatchRequest, (void**)&DispatchRequestOG);
 		Hooking::ReturnTrue(ImageBase(0x18370a0));
