@@ -10,4 +10,13 @@ namespace ZoneWars {
 		Aircraft->bHidden = true;
 		GameState->bAircraftIsLocked = false;
 	}
+
+	void TelportToLocation(AFortPlayerControllerAthena* Controller) {
+        static std::vector<FVector> Locations = {
+			{ 35000, -60121, 20525 },   // Tilted Towers
+        };
+		auto Pawn = Controller->Pawn;
+
+		Pawn->K2_TeleportTo(Locations[rand() % Locations.size()], Pawn->K2_GetActorRotation());
+	}
 }
