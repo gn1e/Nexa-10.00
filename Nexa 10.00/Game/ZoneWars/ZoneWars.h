@@ -19,4 +19,32 @@ namespace ZoneWars {
 
 		Pawn->K2_TeleportTo(Locations[rand() % Locations.size()], Pawn->K2_GetActorRotation());
 	}
+
+	void GiveLoot(AFortPlayerControllerAthena* Controller) {
+		// i would like to spawn pickups like actual tilted zone wars but this will do for now.
+
+		static auto* Shotgun = UObject::FindObject<UFortItemDefinition>("WID_Shotgun_Standard_Athena_SR_Ore_T03.WID_Shotgun_Standard_Athena_SR_Ore_T03");
+		static auto* AssaultRifle = UObject::FindObject<UFortItemDefinition>("WID_Assault_AutoHigh_Athena_VR_Ore_T03.WID_Assault_AutoHigh_Athena_VR_Ore_T03");
+		static auto* Shield = UObject::FindObject<UFortItemDefinition>("Athena_ShieldSmall.Athena_ShieldSmall");
+		static auto* Grapple = UObject::FindObject<UFortItemDefinition>("WID_Hook_Gun_VR_Ore_T03.WID_Hook_Gun_VR_Ore_T03");
+		static auto* Wood = UObject::FindObject<UFortItemDefinition>("WoodItemData.WoodItemData");
+		static auto* Stone = UObject::FindObject<UFortItemDefinition>("StoneItemData.StoneItemData");
+		static auto* Metal = UObject::FindObject<UFortItemDefinition>("MetalItemData.MetalItemData");
+		static auto* MammothPistol = StaticLoadObject<UFortItemDefinition>("/Game/Athena/Items/Weapons/WID_Pistol_Chrono_Athena_SR.WID_Pistol_Chrono_Athena_SR");
+
+		auto* MammothAmmo = Cast<UFortWeaponItemDefinition>(MammothPistol)->GetAmmoWorldItemDefinition_BP();
+		auto* AssaultAmmo = Cast<UFortWeaponItemDefinition>(AssaultRifle)->GetAmmoWorldItemDefinition_BP();
+		auto* ShotgunAmmo = Cast<UFortWeaponItemDefinition>(Shotgun)->GetAmmoWorldItemDefinition_BP();
+		Inventory::GiveItem(Controller, AssaultRifle, 1, 30);
+		Inventory::GiveItem(Controller, Shotgun, 1, 5);
+		Inventory::GiveItem(Controller, AssaultAmmo, 9999);
+		Inventory::GiveItem(Controller, ShotgunAmmo, 9999);
+		Inventory::GiveItem(Controller, MammothPistol, 1, 1);
+		Inventory::GiveItem(Controller, MammothAmmo, 50);
+		Inventory::GiveItem(Controller, Grapple, 1, 10);
+		Inventory::GiveItem(Controller, Shield, 6);
+		Inventory::GiveItem(Controller, Wood, 500);
+		Inventory::GiveItem(Controller, Stone, 500);
+		Inventory::GiveItem(Controller, Metal, 500);
+	}
 }
