@@ -194,7 +194,7 @@ void ClientOnPawnDied(AFortPlayerControllerAthena* DeadPlayerController, FFortPl
 			GameState->OnRep_WinningTeam();
 			GameMode->EndMatch();
 		}
-		if (GameState->IsRespawningAllowed(DeadPlayerState)) {
+		if (!GameState->IsRespawningAllowed(DeadPlayerState)) {
 			if (!DeadPawn->IsDBNO()) {
 				if (DeadPlayerController->WorldInventory) {
 					for (int i = 0; i < DeadPlayerController->WorldInventory->Inventory.ItemInstances.Num(); i++) {
