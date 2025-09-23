@@ -218,6 +218,20 @@ void ClientOnPawnDied(AFortPlayerControllerAthena* DeadPlayerController, FFortPl
 	return ClientOnPawnDiedOG(DeadPlayerController, DeathReport);
 }
 
+void (*EnterAircraft)(AFortPlayerController* PC, unsigned __int64 Aircraft);
+void EnterAircraftHook(AFortPlayerControllerAthena* PC, unsigned __int64 Aircraft) {
+	static bool LGZone = false;
+	auto PlayerState = Cast<AFortPlayerStateAthena>(PC->PlayerState);
+	AFortGameModeAthena* GameMode = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
+	AFortGameStateAthena* GameState = (AFortGameStateAthena*)UWorld::GetWorld()->GameState;
+	if (!LGZone)
+	{
+		LGZone = true;
+		ZoneWars::SkipBus();
+	}
+	return EnterAircraft(PC, Aircraft);
+}
+
 namespace Controller
 {
 	void HookAll()
@@ -227,5 +241,6 @@ namespace Controller
 		Hooking::VFT((void**)GetVFT(AFortPlayerControllerAthena::GetDefaultObj()), 264, ServerAcknowledgePossesion);
 		Hooking::Hook(ImageBase(0xB0E900), ResetMovingEmote, (void**)&ResetMovingEmoteOG);
 		Hooking::Hook(ImageBase(0x1eb5d10), ClientOnPawnDied, (void**)&ClientOnPawnDiedOG);
+		Hooking::Hook(ImageBase(0x121aaa0), EnterAircraftHook, (void**)&EnterAircraft);
 	}
 }

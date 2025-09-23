@@ -32,6 +32,7 @@ bool ReadyToStartMatch(AFortGameModeAthena* GameMode)
         GameMode->GameSession->MaxPlayers = GameState->CurrentPlaylistInfo.BasePlaylist->MaxPlayers;
         GameState->AirCraftBehavior = GameState->CurrentPlaylistInfo.BasePlaylist->AirCraftBehavior;
         GameState->CachedSafeZoneStartUp = GameState->CurrentPlaylistInfo.BasePlaylist->SafeZoneStartUp;
+        GameState->bGameModeWillSkipAircraft = true;
 
         float TimeSeconds = UGameplayStatics::GetTimeSeconds(UWorld::GetWorld());
         float Duration = 120.f;

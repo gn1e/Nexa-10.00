@@ -276,6 +276,7 @@ T* SpawnActor(UClass* Class = T::StaticClass(), FVector Loc = {}, FRotator Rot =
 #include "Game/Abilities/Abilities.h"
 #include "Game/Inventory/Inventory.h"
 #include "Game/GameMode/GameMode.h"
+#include "Game/ZoneWars/ZoneWars.h"
 #include "Game/Player/Controller.h"
 #include "Game/Building/Farming.h"
 #include "Game/Building/Building.h"

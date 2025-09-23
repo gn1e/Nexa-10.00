@@ -2,15 +2,32 @@
 #include "../../framework.h"
 
 namespace ZoneWars {
-	void SkipBus(AFortPlayerControllerAthena* Controller) {
+	void SkipBus() {
 		// SOMEONE ACTUALLY DO THIS
-		 
+		static std::vector<FVector> Locations = {
+			{ 35000, -60121, 20525 },   // Tilted Towers
+		};
+
+		static auto Location = Locations[rand() % Locations.size()];
+
 		AFortGameStateAthena* GameState = (AFortGameStateAthena*)UWorld::GetWorld()->GameState;
 		AFortGameModeAthena* GameMode = (AFortGameModeAthena*)UWorld::GetWorld()->AuthorityGameMode;
 		auto Aircraft = GameState->GetAircraft(0);
 
 		Aircraft->bHidden = true;
+
+		Location.Z = 300000;
+		FAircraftFlightInfo& Flight = Aircraft->FlightInfo;
+		Flight.FlightSpeed = 0.01f;
+		Flight.FlightStartLocation = (FVector_NetQuantize100)Location;
+		Flight.TimeTillFlightEnd = 1.f;
+		Flight.TimeTillDropEnd = 1.f;
+		Flight.TimeTillDropStart = 1.f;
+		const float CurrentTime = GetStatics()->GetTimeSeconds(UWorld::GetWorld());
+		Aircraft->DropStartTime = CurrentTime + 1.f;
+		Aircraft->DropEndTime = CurrentTime + 1.f;
 		GameState->bAircraftIsLocked = false;
+
 	}
 
 	void TelportToLocation(AFortPlayerControllerAthena* Controller) {
