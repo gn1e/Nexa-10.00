@@ -30,15 +30,32 @@ namespace ZoneWars {
 
 	}
 
-	void TelportToLocation(AFortPlayerControllerAthena* Controller) {
-        static std::vector<FVector> Locations = {
-			{ 35000, -60121, 20525 },   // Tilted Towers
-        };
+	void TeleportToLocation(AFortPlayerControllerAthena* Controller) {
+		static std::vector<FVector> AvailableLocations = {
+			{ 38556, -54945, 2811 },
+			{ 40246, -58111, 3196 },
+			{ 33296, -61303, 2044 },
+			{ 31879, -61133, 507 },
+			{ 33275, -66085, 1275 },
+		};
+
+		if (AvailableLocations.empty()) {
+			return;
+		}
+
+		int Index = rand() % AvailableLocations.size();
+
+		FVector Location = AvailableLocations[Index];
 		FRotator Rotation = Controller->GetControlRotation();
 		auto Pawn = Controller->Pawn;
 
-		Pawn->K2_TeleportTo(Locations[rand() % Locations.size()], Rotation);
+		if (Pawn) {
+			Pawn->K2_TeleportTo(Location, Rotation);
+		}
+
+		AvailableLocations.erase(AvailableLocations.begin() + Index);
 	}
+
 
 	void GiveLoot(AFortPlayerControllerAthena* Controller) {
 		// i would like to spawn pickups like actual tilted zone wars but this will do for now.
