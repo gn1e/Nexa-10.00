@@ -13,7 +13,17 @@ bool ReadyToStartMatch(AFortGameModeAthena* GameMode)
     {
         GameMode->WarmupRequiredPlayerCount = 1;
 
-        static UFortPlaylistAthena* Playlist = UObject::FindObject<UFortPlaylistAthena>("FortPlaylistAthena Playlist_DefaultSolo.Playlist_DefaultSolo");
+        UFortPlaylistAthena* Playlist = nullptr;
+
+        if (PlaylistInfo.bSolos) {
+            Playlist = UObject::FindObject<UFortPlaylistAthena>("FortPlaylistAthena Playlist_DefaultSolo.Playlist_DefaultSolo");
+        }
+        else if (PlaylistInfo.bDuos) {
+            Playlist = UObject::FindObject<UFortPlaylistAthena>("FortPlaylistAthena Playlist_DefaultDuo.Playlist_DefaultDuo");
+        }
+        else if (PlaylistInfo.Arena.bSolos) {
+            Playlist = UObject::FindObject<UFortPlaylistAthena>("FortPlaylistAthena Playlist_ShowdownAlt_Solo.Playlist_ShowdownAlt_Solo");
+        }
 
         GameState->CurrentPlaylistInfo.BasePlaylist = Playlist;
         GameState->CurrentPlaylistInfo.OverridePlaylist = Playlist;

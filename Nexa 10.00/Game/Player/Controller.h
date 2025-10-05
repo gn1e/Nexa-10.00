@@ -227,7 +227,9 @@ void EnterAircraftHook(AFortPlayerControllerAthena* PC, unsigned __int64 Aircraf
 	if (!LGZone)
 	{
 		LGZone = true;
-		ZoneWars::SkipBus();
+		if (SettingsInfo.bZoneWars) {
+			ZoneWars::SkipBus();
+		}
 	}
 	return EnterAircraft(PC, Aircraft);
 }

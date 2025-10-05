@@ -19,6 +19,8 @@
 
 #include "Utilities/logger.h"
 #include "Utilities/hooks.h"
+#include "Utilities/globals.h"
+
 using namespace SDK;
 
 inline void* GetVFT(UObject* Object) {

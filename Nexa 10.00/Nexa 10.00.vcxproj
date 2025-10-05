@@ -159,6 +159,7 @@
     <ClInclude Include="SDK\SDK.hpp" />
     <ClInclude Include="SDK\UnrealContainers.hpp" />
     <ClInclude Include="SDK\UtfN.hpp" />
+    <ClInclude Include="Utilities\globals.h" />
     <ClInclude Include="Utilities\hooks.h" />
     <ClInclude Include="Utilities\logger.h" />
   </ItemGroup>

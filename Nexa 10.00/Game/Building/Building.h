@@ -25,13 +25,14 @@ namespace Building {
 					NewBuilding->TeamIndex = PlayerState->TeamIndex;
 					NewBuilding->OnRep_Team();
 				}
-				//if (!PC->bBuildFree) Inventory::RemoveItem(PC, GetFortKismet()->K2_GetResourceItemDefinition(NewBuilding->ResourceType), 10);
+				if (!SettingsInfo.bInfiniteMaterials) {
+					//if (!PC->bBuildFree) Inventory::RemoveItem(PC, GetFortKismet()->K2_GetResourceItemDefinition(NewBuilding->ResourceType), 10);
+				}
 			}
 		}
 	}
 
 	void HookAll() {
-		//Hooking::Hook(ImageBase(0x10E9D530), ServerCreateBuildingActor, (void**)&CantBuild);
 		Hooking::VFT((void**)GetVFT(AFortPlayerControllerAthena::GetDefaultObj()), 544, ServerCreateBuildingActor);
 	}
 }
