@@ -75,6 +75,9 @@
     <ClInclude Include="Utilities\globals.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Game\Creative\Creative.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp">

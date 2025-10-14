@@ -24,6 +24,9 @@ bool ReadyToStartMatch(AFortGameModeAthena* GameMode)
         else if (PlaylistInfo.Arena.bSolos) {
             Playlist = UObject::FindObject<UFortPlaylistAthena>("FortPlaylistAthena Playlist_ShowdownAlt_Solo.Playlist_ShowdownAlt_Solo");
         }
+        else if (SettingsInfo.bCreative) {
+            Playlist = UObject::FindObject<UFortPlaylistAthena>("FortPlaylistAthena Playlist_PlaygroundV2.Playlist_PlaygroundV2");
+        }
 
         GameState->CurrentPlaylistInfo.BasePlaylist = Playlist;
         GameState->CurrentPlaylistInfo.OverridePlaylist = Playlist;

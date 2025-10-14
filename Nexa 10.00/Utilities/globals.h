@@ -1,5 +1,7 @@
 #pragma once
 
+// For creative, make all playlists false, and make creative true.
+
 class Playlists {
 public:
     bool bSolos = true;
@@ -14,7 +16,8 @@ public:
 class Settings {
 public:
     bool bLategame = false;
-    bool bZoneWars = true;
+    bool bZoneWars = false;
+    bool bCreative = true;
     bool bInfiniteMaterials = true;
 };
 

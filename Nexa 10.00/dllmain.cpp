@@ -23,6 +23,7 @@ DWORD WINAPI MainThread(LPVOID)
 	Building::HookAll();
 	Editing::HookAll(); 
 	Vehicles::HookAll();
+    Creative::HookAll();
     Abilities::HookAll();
 
     MH_EnableHook(MH_ALL_HOOKS);
@@ -30,7 +31,7 @@ DWORD WINAPI MainThread(LPVOID)
     *(bool*)(ImageBase(0x61bbd9b)) = false; // GIsClient
 
     UWorld::GetWorld()->OwningGameInstance->LocalPlayers.Remove(0);
-    UKismetSystemLibrary::ExecuteConsoleCommand(UWorld::GetWorld(), L"open Athena_Terrain", nullptr);
+    UKismetSystemLibrary::ExecuteConsoleCommand(UWorld::GetWorld(), SettingsInfo.bCreative ? L"open Creative_NoApollo_Terrain" : L"open Athena_Terrain", nullptr);
     UE_LOG(LogLevelLoad, Log, "Level has loaded!");
 }
 

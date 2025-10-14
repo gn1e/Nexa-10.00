@@ -240,6 +240,65 @@ namespace UE
 	};
 }
 
+class FOutputDevice
+{
+public:
+	bool bSuppressEventTag;
+	bool bAutoEmitLineTerminator;
+};
+
+class FFrame : public FOutputDevice
+{
+public:
+	void** VTable;
+	UFunction* Node;
+	UObject* Object;
+	uint8* Code;
+	uint8* Locals;
+	void* MostRecentProperty;
+	uint8_t* MostRecentPropertyAddress;
+	UField* PropertyChainForCompiledIn;
+
+public:
+	inline void StepCompiledIn(void* const Result, bool ForceExplicitProp = false)
+	{
+		if (Code && !ForceExplicitProp)
+		{
+			((void (*)(FFrame*, UObject*, void* const))(ImageBase(0x22754d0)))(this, Object, Result);
+		}
+		else
+		{
+			UField* _Prop = PropertyChainForCompiledIn;
+			PropertyChainForCompiledIn = _Prop->Next;
+			((void (*)(FFrame*, void* const, UField*))(ImageBase(0x2275500)))(this, Result, _Prop);
+		}
+	}
+
+	template <typename T>
+	inline T& StepCompiledInRef() {
+		T TempVal{};
+		MostRecentPropertyAddress = nullptr;
+
+		if (Code)
+		{
+			((void (*)(FFrame*, UObject*, void* const))(ImageBase(0x22754d0)))(this, Object, &TempVal);
+		}
+		else
+		{
+			UField* _Prop = PropertyChainForCompiledIn;
+			PropertyChainForCompiledIn = _Prop->Next;
+			((void (*)(FFrame*, void* const, UField*))(ImageBase(0x2275500)))(this, &TempVal, _Prop);
+		}
+
+		return MostRecentPropertyAddress ? *(T*)MostRecentPropertyAddress : TempVal;
+	}
+
+	inline void IncrementCode()
+	{
+		Code = (uint8_t*)(__int64(Code) + (bool)Code);
+	}
+};
+
 FQuat FRotToQuat(FRotator Rot)
 {
 	const float DEG_TO_RAD = 3.1415926535897932f / (180.f);
@@ -284,6 +343,7 @@ T* SpawnActor(UClass* Class = T::StaticClass(), FVector Loc = {}, FRotator Rot =
 #include "Game/Building/Building.h"
 #include "Game/Building/Editing.h"
 #include "Game/Vehicles/Vehicles.h"
+#include "Game/Creative/Creative.h"
 
 static void (*ServerReplicateActors)(void*) = decltype(ServerReplicateActors)(ImageBase(0xa0dac0));
 
